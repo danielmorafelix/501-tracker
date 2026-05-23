@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>501st — Imperial Training Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0a0e1a; min-height: 100vh; font-family: 'Share Tech Mono', monospace; color: #c8d8e8; padding: 28px 24px; }
+.sw-header { text-align: center; margin-bottom: 28px; border-bottom: 1px solid #ffd700; padding-bottom: 16px; }
+.sw-header h1 { font-family: 'Orbitron', monospace; font-size: 20px; color: #ffd700; letter-spacing: 4px; font-weight: 700; }
+.sw-header p { font-size: 11px; color: #6a8aaa; margin-top: 5px; letter-spacing: 2px; }
+.container { max-width: 900px; margin: 0 auto; }
+.tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid #1e3a5f; }
+.tab { font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 2px; padding: 10px 20px; cursor: pointer; color: #2a4a6a; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; background: transparent; border-top: none; border-left: none; border-right: none; }
+.tab:hover { color: #4a9eff; }
+.tab.active { color: #4a9eff; border-bottom-color: #4a9eff; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.panel { background: #0d1525; border: 1px solid #1e3a5f; border-radius: 4px; padding: 18px; margin-bottom: 16px; }
+.panel-title { font-family: 'Orbitron', monospace; font-size: 11px; color: #4a9eff; letter-spacing: 2px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.panel-title::before { content: ''; display: inline-block; width: 6px; height: 6px; background: #4a9eff; border-radius: 50%; }
+textarea { width: 100%; background: #060b14; border: 1px solid #1e3a5f; border-radius: 3px; color: #c8d8e8; font-family: 'Share Tech Mono', monospace; font-size: 12px; padding: 10px; resize: vertical; min-height: 160px; line-height: 1.6; outline: none; }
+textarea:focus { border-color: #4a9eff; }
+textarea::placeholder { color: #2a4a6a; }
+.btn { background: transparent; border: 1px solid #ffd700; color: #ffd700; font-family: 'Orbitron', monospace; font-size: 10px; letter-spacing: 2px; padding: 9px 20px; cursor: pointer; border-radius: 3px; transition: all 0.15s; }
+.btn:hover { background: #ffd700; color: #0a0e1a; }
+.btn-blue { border-color: #4a9eff; color: #4a9eff; }
+.btn-blue:hover { background: #4a9eff; color: #0a0e1a; }
+.btn-green { border-color: #4aff9e; color: #4aff9e; }
+.btn-green:hover { background: #4aff9e; color: #0a0e1a; }
+.btn-red { border-color: #ff4a4a; color: #ff4a4a; }
+.btn-red:hover { background: #ff4a4a; color: #fff; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.status-msg { font-size: 11px; padding: 8px 12px; border-radius: 3px; margin-top: 10px; display: none; }
+.status-msg.show { display: block; }
+.status-ok { background: #0a2010; border: 1px solid #4aff9e; color: #4aff9e; }
+.status-warn { background: #201008; border: 1px solid #ffd700; color: #ffd700; }
+.status-err { background: #200808; border: 1px solid #ff4a4a; color: #ff4a4a; }
+.hint { font-size: 10px; color: #2a4a6a; margin-top: 6px; }
+.sep { border: none; border-top: 1px solid #1e3a5f; margin: 14px 0; }
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+th { background: #060b14; color: #4a9eff; font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 1px; padding: 9px 10px; text-align: left; border-bottom: 1px solid #1e3a5f; }
+td { padding: 8px 10px; border-bottom: 1px solid #0d1a2e; color: #c8d8e8; vertical-align: middle; }
+tr:hover td { background: #0d1a2e; }
+.counter { font-family: 'Orbitron', monospace; font-size: 13px; color: #ffd700; }
+.empty-state { text-align: center; color: #2a4a6a; font-size: 11px; padding: 20px 0; }
+.search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.search-row input { flex: 1; background: #060b14; border: 1px solid #1e3a5f; border-radius: 3px; color: #c8d8e8; font-family: 'Share Tech Mono', monospace; font-size: 12px; padding: 7px 10px; outline: none; }
+.search-row input:focus { border-color: #4a9eff; }
+.search-row input::placeholder { color: #2a4a6a; }
+.input-row { display: flex; gap: 8px; margin-top: 10px; }
+.input-row input { flex: 1; background: #060b14; border: 1px solid #1e3a5f; border-radius: 3px; color: #c8d8e8; font-family: 'Share Tech Mono', monospace; font-size: 12px; padding: 8px 10px; outline: none; }
+.input-row input:focus { border-color: #4a9eff; }
+.input-row input::placeholder { color: #2a4a6a; }
+.dict-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+.dict-grid input { background: #060b14; border: 1px solid #1e3a5f; border-radius: 3px; color: #c8d8e8; font-family: 'Share Tech Mono', monospace; font-size: 12px; padding: 8px 10px; outline: none; width: 100%; }
+.dict-grid input:focus { border-color: #4a9eff; }
+.dict-grid input::placeholder { color: #2a4a6a; }
+.dict-entry { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #0d1a2e; font-size: 11px; }
+.dict-entry .id-col { color: #2a4a6a; font-size: 10px; word-break: break-all; }
+.dict-entry .name-col { color: #4aff9e; }
+.dict-del { background: transparent; border: 1px solid #ff4a4a; color: #ff4a4a; font-size: 10px; padding: 3px 8px; cursor: pointer; border-radius: 2px; }
+.dict-del:hover { background: #ff4a4a; color: #fff; }
+.col-label { font-size: 10px; color: #2a4a6a; letter-spacing: 1px; }
+
+/* Multi-message cards */
+.msg-card { background: #060b14; border: 1px solid #1e3a5f; border-radius: 3px; padding: 12px 14px; margin-bottom: 10px; }
+.msg-card.has-warn { border-color: #ffd700; }
+.msg-card.ready { border-color: #4aff9e; }
+.msg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+.msg-meta { font-size: 10px; color: #4a9eff; letter-spacing: 1px; }
+.msg-type { font-size: 10px; color: #6a8aaa; }
+.msg-trainers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag { background: #0a1628; border: 1px solid #4a9eff; color: #4a9eff; font-size: 11px; padding: 3px 9px; border-radius: 3px; }
+.tag-unknown { border-color: #ffd700; color: #ffd700; background: #1a1200; }
+.warn-small { font-size: 10px; color: #ffd700; margin-top: 6px; }
+.msg-count { font-family: 'Orbitron', monospace; font-size: 10px; color: #2a4a6a; margin-bottom: 10px; }
+.progress-bar { height: 3px; background: #1e3a5f; border-radius: 2px; margin-bottom: 16px; }
+.progress-fill { height: 100%; background: #4aff9e; border-radius: 2px; transition: width 0.3s; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="sw-header">
+    <h1>⚡ IMPERIAL TRAINING LOG ⚡</h1>
+    <p style="font-size:9px;color:#555;margin:0">v3.0 — build 22/05/2026</p>
+    <p>SISTEMA DE REGISTRO DE SUBOFICIALES · 501ST</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('registro')">REGISTRO</button>
+    <button class="tab" onclick="switchTab('miembros')">MIEMBROS</button>
+    <button class="tab" onclick="switchTab('tabla')">TABLA</button>
+        <button class="tab" onclick="switchTab('ajustes')">AJUSTES</button>
+  </div>
+
+  <!-- TAB: REGISTRO -->
+  <div id="tab-registro" class="tab-content active">
+
+    <div class="panel">
+      <div class="panel-title">PASO 1 — PEGAR REPORTES DE DISCORD</div>
+      <p class="hint" style="margin-bottom:10px">Puedes pegar hasta 20 mensajes a la vez. Separa cada mensaje con una línea que contenga <strong style="color:#4a9eff">---</strong> o simplemente pega varios bloques de <strong style="color:#4a9eff">[ Registro |</strong> seguidos.</p>
+      <textarea id="discordMsg" placeholder="Pega aquí uno o varios mensajes de Discord...
+
+[ Registro | Entrenamiento 501st | 20/05/2026]
+Entrenadores
+<@1159287005574864906> <@750540381514367076>
+...
+
+---
+
+[ Registro | Entrenamiento 501st | 21/05/2026]
+Entrenadores
+<@263105050463698946>
+..."></textarea>
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="parseMsgs()">⟶ ANALIZAR MENSAJES</button>
+        <button class="btn" onclick="clearAll()">✕ LIMPIAR</button>
+      </div>
+      <div id="parseStatus" class="status-msg"></div>
+    </div>
+
+    <div id="previewSection" style="display:none">
+      <div class="panel">
+        <div class="panel-title">PASO 2 — REVISAR Y CONFIRMAR</div>
+        <div id="msgCount" class="msg-count"></div>
+        <div id="progressBar" class="progress-bar" style="display:none"><div id="progressFill" class="progress-fill" style="width:0%"></div></div>
+        <div id="previewCards"></div>
+        <hr class="sep">
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="registerAll()">⬇ REGISTRAR TODOS</button>
+          <button class="btn" onclick="clearAll()">✕ CANCELAR</button>
+        </div>
+        <div id="regStatus" class="status-msg"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB: MIEMBROS -->
+  <div id="tab-miembros" class="tab-content">
+    <div class="panel">
+      <div class="panel-title">DICCIONARIO ID → NOMBRE</div>
+      <p class="hint" style="margin-bottom:14px">Agrega cada miembro una sola vez. La app usará su nombre en lugar del ID numérico.</p>
+      <div class="dict-grid">
+        <span class="col-label">ID DE DISCORD</span>
+        <span class="col-label">NOMBRE EN EL SERVIDOR</span>
+        <span></span>
+      </div>
+      <div class="dict-grid">
+        <input id="newId" placeholder="ej: 1159287005574864906" />
+        <input id="newName" placeholder="ej: Hilzu" onkeydown="if(event.key==='Enter')addMember()" />
+        <button class="btn btn-blue" onclick="addMember()">+ ADD</button>
+      </div>
+      <div id="memberStatus" class="status-msg"></div>
+      <div id="memberList" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- TAB: TABLA -->
+  <div id="tab-tabla" class="tab-content">
+    <div class="panel">
+      <div class="panel-title">REGISTRO ACUMULADO DE SUBOFICIALES</div>
+      <div class="search-row">
+        <input id="searchInput" placeholder="Buscar por nombre..." oninput="renderTable()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>NOMBRE / USUARIO</th>
+              <th style="color:#ffd700">ENT.</th>
+              <th style="color:#4aff9e">ROL PJ</th>
+              <th style="color:#4a9eff">TOTAL</th>
+              <th>ÚLTIMO</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="6" class="empty-state">Sin registros aún</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <hr class="sep">
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="downloadExcel()">⬇ EXPORTAR EXCEL</button>
+        <button class="btn btn-blue" onclick="exportToSheets()">⬆ EXPORTAR A GOOGLE SHEETS</button>
+        <button class="btn btn-red" onclick="showClearConfirm()">⚠ BORRAR TODOS LOS DATOS</button>
+      </div>
+      <div id="sheetsExportPanel" style="display:none;margin-top:12px;background:#0a1628;border:1px solid #1e3a5f;border-radius:3px;padding:12px 14px;">
+        <p style="font-size:11px;color:#6a8aaa;margin-bottom:8px;">Pegá la URL de tu Google Apps Script:</p>
+        <input id="sheetsExportUrl" type="text" placeholder="https://script.google.com/macros/s/..."
+          style="width:100%;background:#060b14;border:1px solid #1e3a5f;border-radius:3px;color:#c8d8e8;font-family:'Share Tech Mono',monospace;font-size:11px;padding:8px;outline:none;margin-bottom:8px">
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-green" onclick="doExportToSheets()">⬆ SUBIR AHORA</button>
+          <button class="btn" onclick="document.getElementById('sheetsExportPanel').style.display='none'">CANCELAR</button>
+        </div>
+        <div id="sheetsExportStatus" class="status-msg"></div>
+      </div>
+      <div id="clearConfirm" style="display:none; margin-top:12px; background:#200808; border:1px solid #ff4a4a; border-radius:3px; padding:12px 14px;">
+        <p style="font-size:11px; color:#ff4a4a; margin-bottom:10px;">¿Seguro que quieres borrar TODOS los registros? Esta acción no se puede deshacer.</p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-red" onclick="confirmClear()">SÍ, BORRAR TODO</button>
+          <button class="btn" onclick="hideClearConfirm()">CANCELAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AJUSTES -->
+  <div id="tab-ajustes" class="tab-content">
+    <div class="panel">
+      <div class="panel-title">CONEXIÓN GOOGLE SHEETS</div>
+      <p style="font-size:11px;color:#6a8aaa;margin-bottom:12px;line-height:1.6">
+        Pegá aquí la URL de tu Apps Script desplegado. Los datos se guardarán automáticamente en tu Google Sheet cada vez que registres entrenamientos.
+      </p>
+      <input id="sheetsUrlInput" type="text" placeholder="https://script.google.com/macros/s/..."
+        style="width:100%;background:#060b14;border:1px solid #1e3a5f;border-radius:3px;color:#c8d8e8;font-family:'Share Tech Mono',monospace;font-size:11px;padding:10px;outline:none;margin-bottom:10px">
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="saveSheetUrl()">GUARDAR URL</button>
+        <button class="btn btn-blue" onclick="syncFromSheets(false)">⟳ CARGAR DESDE SHEETS</button>
+        <button class="btn" onclick="testSheetConnection()">PROBAR CONEXIÓN</button>
+      </div>
+      <div id="syncStatus" class="status-msg"></div>
+      <hr class="sep" style="margin-top:16px">
+      <p style="font-size:10px;color:#2a4a6a;line-height:1.8">
+        Estado: <span id="sheetsStatus" style="color:#ffd700">—</span>
+      </p>
+    </div>
+  </div>
+
+</div>
+<script>
+let parsedMsgs = [];
+let db = loadStorage('sw_training_db', {});
+let members = loadStorage('sw_members', {});
+
+// ── Google Sheets URL (configurar en AJUSTES) ────────────────
+let SHEETS_URL = loadLocal('sw_sheets_url', '');
+
+function loadLocal(key, def) {
+  try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : def; } catch(e) { return def; }
+}
+function saveLocal(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+function loadStorage(key, def) { return loadLocal(key, def); }
+function saveStorage(key, val) { saveLocal(key, val); }
+
+// ── Sheets: cargar ───────────────────────────────────────────
+async function sheetsLoad() {
+  if (!SHEETS_URL) return null;
+  try {
+    const r = await fetch(SHEETS_URL + '?action=load');
+    const data = await r.json();
+    if (data.ok) return data;
+    return null;
+  } catch(e) { return null; }
+}
+
+// ── Sheets: guardar ──────────────────────────────────────────
+async function sheetsSave() {
+  if (!SHEETS_URL) return false;
+  try {
+    await fetch(SHEETS_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'save', db, members })
+    });
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── Sincronizar: Sheets → local ──────────────────────────────
+async function syncFromSheets(silent) {
+  if (!SHEETS_URL) {
+    if (!silent) showStatus('syncStatus', '⚠ No hay URL configurada — andá a AJUSTES', 'warn');
+    return;
+  }
+  if (!silent) showStatus('syncStatus', '⟳ Cargando desde Google Sheets...', 'warn');
+  const data = await sheetsLoad();
+  if (data) {
+    db = data.db || {};
+    members = data.members || {};
+    saveLocal('sw_training_db', db);
+    saveLocal('sw_members', members);
+    renderTable();
+    renderMembers();
+    if (!silent) showStatus('syncStatus', '✓ Datos cargados desde Google Sheets', 'ok');
+  } else {
+    if (!silent) showStatus('syncStatus', '✕ Error al conectar con Google Sheets', 'err');
+  }
+}
+
+// ── Guardar y subir a Sheets ─────────────────────────────────
+async function saveAndSync(key, val) {
+  saveLocal(key, val);
+  if (SHEETS_URL) {
+    const ok = await sheetsSave();
+    return ok;
+  }
+  return false;
+}
+
+
+// ── Funciones de AJUSTES ─────────────────────────────────────
+function initAjustes() {
+  const input = document.getElementById('sheetsUrlInput');
+  if (input && SHEETS_URL) input.value = SHEETS_URL;
+  updateSheetsStatus();
+}
+
+function updateSheetsStatus() {
+  const el = document.getElementById('sheetsStatus');
+  if (!el) return;
+  el.textContent = SHEETS_URL ? '✓ URL configurada — ' + SHEETS_URL.substring(0,40) + '...' : 'Sin URL — los datos solo se guardan en este navegador';
+  el.style.color = SHEETS_URL ? '#4aff9e' : '#ffd700';
+}
+
+function saveSheetUrl() {
+  const url = document.getElementById('sheetsUrlInput').value.trim();
+  SHEETS_URL = url;
+  saveLocal('sw_sheets_url', url);
+  updateSheetsStatus();
+  showStatus('syncStatus', url ? '✓ URL guardada' : '⚠ URL borrada — modo local', url ? 'ok' : 'warn');
+}
+
+async function testSheetConnection() {
+  if (!SHEETS_URL) { showStatus('syncStatus', '⚠ Primero guardá la URL', 'warn'); return; }
+  showStatus('syncStatus', '⟳ Probando conexión...', 'warn');
+  try {
+    const r = await fetch(SHEETS_URL + '?action=ping');
+    const data = await r.json();
+    if (data.ok) showStatus('syncStatus', '✓ Conexión exitosa con Google Sheets', 'ok');
+    else showStatus('syncStatus', '✕ Error: ' + (data.error || 'respuesta inválida'), 'err');
+  } catch(e) {
+    showStatus('syncStatus', '✕ No se pudo conectar: ' + e.message, 'err');
+  }
+}
+
+// Cargar URL al iniciar
+window.addEventListener('load', () => { initAjustes(); });
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  const tabs = ['registro','miembros','tabla'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  if (name === 'tabla') renderTable();
+  if (name === 'miembros') renderMembers();
+  if (name === 'ajustes') initAjustes();
+}
+
+function showStatus(id, msg, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = msg;
+  el.className = 'status-msg show status-' + (type === 'd' ? 'warn' : type);
+  if (type !== 'd') setTimeout(() => el.classList.remove('show'), 8000);
+}
+
+function normalizeName(name) {
+  return name.replace(/[,.:;!?\s]+$/, '').replace(/\s+/g, ' ').trim();
+}
+
+function resolveName(id) { return members[id] || null; }
+
+function extractDate(text) {
+  const rawLines = text.split('\n').slice(0, 5);
+  const firstLines = rawLines.map(normalizeForDate).join('\n');
+  // Prioridad 1: fecha dentro del header en las primeras líneas
+  const mHeader = firstLines.match(/\[\s*(?:Registro|ENT)[^\]\n]*\|\s*(\d{1,2}\/\d{1,2}\/\d{2,4})[^\n]*\]?/i);
+  if (mHeader) return mHeader[1];
+  // Prioridad 2: "Fecha:" explícito (formato Rol PJ)
+  const mFecha = text.match(/\*{0,2}Fecha\s*:\*{0,2}\s*(\d{1,2}\/\d{1,2}(?:\/\d{2,4})?)/i);
+  if (mFecha) {
+    let d = mFecha[1];
+    if (d.split('/').length === 2) d += '/' + new Date().getFullYear().toString().slice(-2);
+    return d;
+  }
+  // Prioridad 3: fecha tras | en las primeras líneas
+  const mPipe = firstLines.match(/\|\s*(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+  if (mPipe) return mPipe[1];
+  // Fallback: primera fecha en las primeras líneas únicamente
+  const mAny = firstLines.match(/(\d{1,2}\/\d{1,2}\/\d{2,4})/);
+  return mAny ? mAny[1] : new Date().toLocaleDateString('es-MX');
+}
+
+function extractType(text) {
+  const mReg = text.match(/Registro\s*\|\s*([^\|]+)\|/i);
+  if (mReg) return mReg[1].trim();
+  const mRol = text.match(/\*{0,2}\[?\s*(Rol\s*(?:de\s*)?pj[^\]\n*]*)/i);
+  if (mRol) return mRol[1].trim().replace(/\s+/g, ' ');
+  return 'Entrenamiento';
+}
+
+function isRolPJ(text) {
+  return /rol\s*(?:de\s*)?pj/i.test(text);
+}
+
+const KW = /[•\-\*]?\s*\*{0,2}(Entrenador(?:es)?|Realizad(?:or|ores|os\s+por))\*{0,2}\s*:?\s*@/i;
+function normalizeLine(l) { return l.replace(/^>\s*/gm,'').replace(/[_*~`]/g,'').replace(/\|\s*(?=[A-Z])/g,' ').replace(/<@/g,'@').replace(/>/g,'').trim(); }
+function normalizeForDate(l) { return l.replace(/[_*~`]/g,'').replace(/^>\s*/gm,'').trim(); }
+function kwTest(l) { return KW.test(normalizeLine(l)); }
+const NOISE = /etiqueta del servidor|unity\.net|Responder$|Reenviar$|^Más$|^\d{1,2}\/\d{1,2}\/\d{4}\s+\d{1,2}:\d{2}|PM$|AM$|\[PRO\]|STAFF\s|^Sobrevivientes|^Participantes\s/i;
+
+function extractTrainers(text) {
+  const lines = text.split('\n');
+  let si = -1;
+  for (let i = 0; i < lines.length; i++) { const combined = lines[i] + ' ' + (lines[i+1] || ''); if (kwTest(lines[i]) || kwTest(combined)) { si = i; break; } }
+  if (si === -1) return [];
+  const stop = /^\s*[•\-\*]?\s*\*{0,2}(Resumen|Lideres|Líderes|Objetivos|Participantes|PARTICIPANTES|PTL:|Staff|Fecha|Lugar|Duración|Duracion|Consistió|Consistio|>|-{3,})/i;
+  let src = normalizeLine(lines[si]);
+  for (let i = si + 1; i <= si + 4 && i < lines.length; i++) { if (stop.test(lines[i])) break; src += " " + normalizeLine(lines[i]); }
+  const found = [];
+  const reId = /<@!?(\d{10,20})>/g; let m;
+  while ((m = reId.exec(src)) !== null) {
+    if (!found.find(f => f.id === m[1])) { const name = resolveName(m[1]); found.push({ id: m[1], name: name || null }); }
+  }
+  const srcC = src.replace(/<@!?\d{10,20}>/g, '').replace(/\/(?=@)/g, ' ')
+    // Tratar " y @" como separador (conjunción española entre entrenadores)
+    .replace(/\s+y\s+(?=@)/gi, ' ');
+  const reAt = /@([A-Za-zÀ-ÿ0-9°ºª][^@\n<>]{1,80}?)(?=\s*@|\s+(?:Resumen|Lideres|Líderes|Objetivos|Participantes|PARTICIPANTES|PTL\b)|\n|$)/gi;
+  while ((m = reAt.exec(srcC)) !== null) {
+    let name = m[1].trim().replace(/\s+/g, ' ');
+    // Quitar "y" conjunción al final si viene antes de otro nombre
+    name = name.replace(/\s+y\s*$/i, '').trim();
+    name = name.replace(/[,.:;!?\s]+$/, '').trim();
+    if (name && !found.find(f => f.name === name)) found.push({ id: null, name });
+  }
+  return found;
+}
+
+function splitMessages(raw) {
+  const lines = raw.split('\n');
+
+  // Encontrar líneas que son inicio de header real
+  // Un header empieza con [ y tiene Entrenadores/Realizad en las siguientes 8 líneas
+  const headerLines = [];
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    const ln = normalizeLine(lines[i]);
+    if (/^\[/.test(l) || /^\[/.test(ln) || /^\*{0,2}\[?\s*Rol\s*(?:de\s*)?pj/i.test(l) || /^\*{0,2}\[?\s*Rol\s*(?:de\s*)?pj/i.test(ln)) {
+      const lookahead = lines.slice(i, i + 8).join('\n');
+      if (kwTest(lookahead)) {
+        headerLines.push(i);
+      }
+    }
+    // Caso sin header visible: línea directamente con Entrenadores:
+    else if (kwTest(l)) {
+      const alreadyCovered = headerLines.some(h => i - h < 8 && i >= h);
+      if (!alreadyCovered) {
+        headerLines.push(i);
+      }
+    }
+  }
+
+  if (headerLines.length === 0) return [];
+
+  // Extraer bloques entre headers
+  const blocks = headerLines.map((start, ci) => {
+    const end = headerLines[ci + 1] !== undefined ? headerLines[ci + 1] : lines.length;
+    return lines.slice(start, end).join('\n').trim();
+  }).filter(b => b.length > 20 && kwTest(b));
+
+  // Descartar vistas previas/embeds de Discord
+  const cleanBlocks = blocks.filter(b => {
+    const allLines = b.split('\n');
+    const nonEmpty = allLines.filter(l => l.trim().length > 0);
+    // Caso 1: pocas líneas no vacías pero mucho texto
+    if (nonEmpty.length <= 3 && b.length > 300) return false;
+    // Caso 2: embed de una sola línea larga (Discord repite el mensaje comprimido)
+    // Si hay una línea que por sí sola contiene más del 70% del texto total, es un embed
+    const maxLineLen = Math.max(...allLines.map(l => l.length));
+    if (maxLineLen > 400 && maxLineLen / b.length > 0.7) return false;
+    return true;
+  });
+
+  // Deduplicar: misma fecha + mismos entrenadores = duplicado (quedarse con el más largo)
+  const seen = new Map();
+  cleanBlocks.forEach(b => {
+    const date = extractDate(b);
+    const trainers = extractTrainers(b);
+    const trainerKey = trainers.map(t => (t.name || t.id || '').toLowerCase().trim()).sort().join('+');
+    const key = date + '|' + trainerKey;
+    if (!seen.has(key) || b.length > seen.get(key).length) seen.set(key, b);
+  });
+  return Array.from(seen.values());
+}
+
+function parseMsgs() {
+  const raw = document.getElementById('discordMsg').value.trim();
+  if (!raw) { showStatus('parseStatus', 'Pega al menos un mensaje', 'warn'); return; }
+  const blocks = splitMessages(raw);
+  if (blocks.length === 0) { showStatus('parseStatus', 'No se detectaron mensajes válidos', 'err'); return; }
+  // DEBUG
+  let dbg = `<pre style="font-size:9px;white-space:pre-wrap;color:#ff4aff;margin-top:8px">BLOQUES: ${blocks.length}\n\n`;
+  blocks.forEach((b,i) => { dbg += `▶ BLOQUE ${i+1} · fecha="${extractDate(b)}" · primeras 3 líneas:\n${b.split('\n').slice(0,3).join('\n')}\n\n`; });
+  dbg += '</pre>';
+  showStatus('parseStatus', dbg, 'd');
+  if (blocks.length > 20) blocks.splice(20);
+  parsedMsgs = blocks.map((block, i) => {
+    const date = extractDate(block);
+    const type = extractType(block);
+    const pj = isRolPJ(block);
+    const trainers = extractTrainers(block);
+    const unknownIds = trainers.filter(t => t.id && !t.name).map(t => t.id);
+    const resolved = trainers.map(t => ({ id: t.id, name: t.name || (t.id ? 'ID:' + t.id.slice(-6) : t.name) }));
+    return { index: i + 1, date, type, pj, trainers: resolved, unknownIds, block };
+  });
+  renderPreviews();
+  document.getElementById('previewSection').style.display = 'block';
+  const withWarn = parsedMsgs.filter(m => m.unknownIds.length > 0).length;
+  if (withWarn > 0) {
+    showStatus('parseStatus', `✓ ${parsedMsgs.length} mensaje(s). ⚠ ${withWarn} con IDs sin nombre — ve a MIEMBROS.`, 'warn');
+  } else {
+    showStatus('parseStatus', `✓ ${parsedMsgs.length} mensaje(s) listo(s) para registrar`, 'ok');
+  }
+}
+
+function renderPreviews() {
+  document.getElementById('msgCount').textContent = parsedMsgs.length + ' MENSAJE(S) DETECTADO(S)';
+  document.getElementById('previewCards').innerHTML = parsedMsgs.map(msg => {
+    const hasWarn = msg.unknownIds.length > 0, hasT = msg.trainers.length > 0;
+    const tags = msg.trainers.map(t => `<span class="tag ${t.name.startsWith('ID:') ? 'tag-unknown' : ''}">${t.name}</span>`).join('');
+    const badge = msg.pj
+      ? `<span style="background:#0a2010;border:1px solid #4aff9e;color:#4aff9e;font-size:9px;padding:2px 6px;border-radius:3px;margin-left:4px">ROL PJ</span>`
+      : `<span style="background:#0a1628;border:1px solid #ffd700;color:#ffd700;font-size:9px;padding:2px 6px;border-radius:3px;margin-left:4px">ENT.</span>`;
+    return `<div class="msg-card ${hasWarn ? 'has-warn' : hasT ? 'ready' : ''}">
+      <div class="msg-header"><span class="msg-meta">MSG ${msg.index} · ${msg.date} ${badge}</span><span class="msg-type">${msg.type}</span></div>
+      <div class="msg-trainers">${tags}</div>
+      ${hasWarn ? `<div class="warn-small">⚠ IDs sin nombre: ${msg.unknownIds.join(', ')}</div>` : ''}
+      ${!hasT ? `<div class="warn-small" style="color:#ff6b6b">✕ Sin realizadores — se omitirá</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function registerAll() {
+  const valid = parsedMsgs.filter(m => m.trainers.length > 0);
+  if (valid.length === 0) { showStatus('regStatus', 'Ningún mensaje tiene realizadores detectados', 'err'); return; }
+  const bar = document.getElementById('progressBar');
+  const fill = document.getElementById('progressFill');
+  bar.style.display = 'block';
+  let totalRegistered = 0;
+  valid.forEach((msg, idx) => {
+    msg.trainers.forEach(t => {
+      const key = normalizeName(t.name);
+      if (!db[key]) db[key] = { ent: 0, pj: 0, history: [] };
+      // compatibilidad con datos viejos que solo tienen count
+      if (db[key].count !== undefined && db[key].ent === undefined) { db[key].ent = db[key].count; db[key].pj = 0; delete db[key].count; }
+      if (msg.pj) db[key].pj++; else db[key].ent++;
+      db[key].history.push({ date: msg.date, type: msg.type, pj: msg.pj });
+      totalRegistered++;
+    });
+    fill.style.width = Math.round(((idx + 1) / valid.length) * 100) + '%';
+  });
+  saveLocal('sw_training_db', db);
+  saveAndSync('sw_training_db', db).then(synced => {
+    bar.style.display = 'none'; fill.style.width = '0%';
+    const syncMsg = synced ? ' · ✓ Sheets' : (SHEETS_URL ? ' · ⚠ sin sync' : '');
+    showStatus('regStatus', `✓ ${valid.length} registro(s) guardado(s) — ${totalRegistered} entradas en total${syncMsg}`, 'ok');
+    parsedMsgs = [];
+    document.getElementById('previewSection').style.display = 'none';
+    document.getElementById('discordMsg').value = '';
+  }, 400);
+}
+
+function clearAll() {
+  parsedMsgs = [];
+  document.getElementById('discordMsg').value = '';
+  document.getElementById('previewSection').style.display = 'none';
+  document.getElementById('parseStatus').classList.remove('show');
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const search = (document.getElementById('searchInput') ? document.getElementById('searchInput').value : '').toLowerCase();
+  let entries = Object.entries(db).sort((a, b) => {
+    const ta = (b[1].ent || b[1].count || 0) + (b[1].pj || 0);
+    const tb = (a[1].ent || a[1].count || 0) + (a[1].pj || 0);
+    return ta - tb;
+  });
+  if (search) entries = entries.filter(([name]) => name.toLowerCase().includes(search));
+  if (entries.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Sin registros aún</td></tr>'; return; }
+  tbody.innerHTML = entries.map(([name, data], i) => {
+    const ent = data.ent !== undefined ? data.ent : (data.count || 0);
+    const pj = data.pj || 0;
+    const total = ent + pj;
+    const last = data.history && data.history.length > 0 ? data.history[data.history.length - 1] : null;
+    return `<tr>
+      <td style="color:#2a4a6a">${i + 1}</td>
+      <td style="font-weight:500">${name}</td>
+      <td><span class="counter">${ent}</span></td>
+      <td><span class="counter" style="color:#4aff9e">${pj}</span></td>
+      <td><span class="counter" style="color:#4a9eff">${total}</span></td>
+      <td style="color:#6a8aaa;font-size:10px">${last ? last.date : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function downloadExcel() {
+  const entries = Object.entries(db);
+  if (entries.length === 0) { alert('No hay datos para exportar.'); return; }
+  const rows = [['Nombre/Usuario', 'Entrenamientos', 'Roles PJ', 'Total', 'Último', 'Tipo Último', 'Historial']];
+  entries.sort((a, b) => {
+    const ta = (b[1].ent || b[1].count || 0) + (b[1].pj || 0);
+    const tb = (a[1].ent || a[1].count || 0) + (a[1].pj || 0);
+    return ta - tb;
+  }).forEach(([name, data]) => {
+    const ent = data.ent !== undefined ? data.ent : (data.count || 0);
+    const pj = data.pj || 0;
+    const last = data.history && data.history.length > 0 ? data.history[data.history.length - 1] : null;
+    const hist = (data.history || []).map(h => h.date + ' [' + h.type + (h.pj ? ' ROL PJ' : '') + ']').join(' | ');
+    rows.push([name, ent, pj, ent + pj, last ? last.date : '', last ? last.type : '', hist]);
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:35},{wch:16},{wch:10},{wch:8},{wch:14},{wch:35},{wch:80}];
+  XLSX.utils.book_append_sheet(wb, ws, '501st Registro');
+  const today = new Date().toLocaleDateString('es-MX').replace(/\//g, '-');
+  XLSX.writeFile(wb, '501st_registro_' + today + '.xlsx');
+}
+
+function addMember() {
+  const id = document.getElementById('newId').value.trim().replace(/\D/g,'');
+  const name = document.getElementById('newName').value.trim();
+  if (!id || !name) { showStatus('memberStatus', 'Completa ID y Nombre', 'warn'); return; }
+  members[id] = name;
+  saveLocal('sw_members', members); if(SHEETS_URL) saveAndSync('sw_members', members);
+  document.getElementById('newId').value = '';
+  document.getElementById('newName').value = '';
+  renderMembers();
+  showStatus('memberStatus', '✓ Miembro guardado: ' + name, 'ok');
+}
+
+function deleteMember(id) {
+  delete members[id];
+  saveStorage('sw_members', members);
+  renderMembers();
+}
+
+function renderMembers() {
+  const el = document.getElementById('memberList');
+  const entries = Object.entries(members);
+  if (entries.length === 0) { el.innerHTML = '<div class="empty-state">Sin miembros registrados aún</div>'; return; }
+  el.innerHTML = entries.map(([id, name]) =>
+    `<div class="dict-entry">
+      <span class="id-col">${id}</span>
+      <span class="name-col">${name}</span>
+      <button class="dict-del" onclick="deleteMember('${id}')">✕</button>
+    </div>`
+  ).join('');
+}
+
+function showClearConfirm() {
+  document.getElementById('clearConfirm').style.display = 'block';
+}
+function hideClearConfirm() {
+  document.getElementById('clearConfirm').style.display = 'none';
+}
+function confirmClear() {
+  db = {};
+  try { localStorage.removeItem('sw_training_db'); } catch(e) {}
+  document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" class="empty-state">Sin registros aún</td></tr>';
+  hideClearConfirm();
+}
+
+renderMembers();
+renderTable();
+
+// ── Exportar a Google Sheets via URL ─────────────────────────
+function exportToSheets() {
+  const panel = document.getElementById('sheetsExportPanel');
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  // Recordar URL guardada
+  const saved = loadLocal('sw_sheets_export_url', '');
+  if (saved) document.getElementById('sheetsExportUrl').value = saved;
+}
+
+async function doExportToSheets() {
+  const url = document.getElementById('sheetsExportUrl').value.trim();
+  if (!url) { showStatus('sheetsExportStatus', '⚠ Ingresá la URL primero', 'warn'); return; }
+  saveLocal('sw_sheets_export_url', url);
+
+  const entries = Object.entries(db);
+  if (entries.length === 0) { showStatus('sheetsExportStatus', '⚠ No hay datos para exportar', 'warn'); return; }
+
+  showStatus('sheetsExportStatus', '⟳ Subiendo datos...', 'warn');
+
+  try {
+    const payload = {
+      action: 'save',
+      dbJson: JSON.stringify(db),
+      membersJson: JSON.stringify(members)
+    };
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    showStatus('sheetsExportStatus', '✓ Datos subidos correctamente a Google Sheets', 'ok');
+  } catch(e) {
+    // Apps Script redirige, el fetch falla pero igual ejecuta
+    showStatus('sheetsExportStatus', '✓ Enviado — revisá tu Google Sheet en unos segundos', 'ok');
+  }
+}
+</script>
+</body>
+</html>
