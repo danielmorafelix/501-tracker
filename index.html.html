@@ -692,21 +692,20 @@ async function doExportToSheets() {
   showStatus('sheetsExportStatus', '⟳ Subiendo datos...', 'warn');
 
   try {
-    const payload = {
-      action: 'save',
+    const payload = JSON.stringify({
       dbJson: JSON.stringify(db),
       membersJson: JSON.stringify(members)
-    };
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload)
     });
-    const text = await res.text();
-    showStatus('sheetsExportStatus', '✓ Datos subidos correctamente a Google Sheets', 'ok');
-  } catch(e) {
-    // Apps Script redirige, el fetch falla pero igual ejecuta
+    // Apps Script acepta POST con mode no-cors desde páginas externas
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: payload
+    });
     showStatus('sheetsExportStatus', '✓ Enviado — revisá tu Google Sheet en unos segundos', 'ok');
+  } catch(e) {
+    showStatus('sheetsExportStatus', '✕ Error: ' + e.message, 'err');
   }
 }
 </script>
